@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Events — CGCEventHub{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-aos="fade-up">Campus <span class="text-gradient">Events</span></h1>
+        <p class="page-header__sub" data-aos="fade-up" data-aos-delay="100">Discover and register for upcoming workshops, seminars, hackathons, and cultural events.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+
+        <!-- Filters + Search -->
+        <div class="events-filter-bar" data-aos="fade-up">
+            <form method="get" class="filter-form">
+                <div class="filter-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="q" class="filter-input" placeholder="Search events..."
+                           value="{{ search_query }}">
+                </div>
+                <div class="filter-group">
+                    <a href="{% url 'events:list' %}" class="filter-chip {% if not status_filter %}active{% endif %}">
+                        All <span class="filter-count">{{ upcoming_count|add:live_count|add:completed_count }}</span>
+                    </a>
+                    <a href="?status=upcoming{% if type_filter %}&type={{ type_filter }}{% endif %}" class="filter-chip {% if status_filter == 'upcoming' %}active{% endif %}">
+                        Upcoming <span class="filter-count">{{ upcoming_count }}</span>
+                    </a>
+                    <a href="?status=live{% if type_filter %}&type={{ type_filter }}{% endif %}" class="filter-chip filter-chip--live {% if status_filter == 'live' %}active{% endif %}">
+                        <span class="live-dot live-dot--sm"></span> Live <span class="filter-count">{{ live_count }}</span>
+                    </a>
+                    <a href="?status=completed{% if type_filter %}&type={{ type_filter }}{% endif %}" class="filter-chip {% if status_filter == 'completed' %}active{% endif %}">
+                        Completed <span class="filter-count">{{ completed_count }}</span>
+                    </a>
+                </div>
+                <select name="type" class="filter-select" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for value, label in event_types %}
+                    <option value="{{ value }}" {% if type_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <!-- Event Grid -->
+        <div class="row g-4 mt-1">
+            {% for event in events %}
+            <div class="col-lg-4 col-md-6">
+                {% include 'components/event_card.html' with event=event %}
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state text-center py-5" data-aos="fade-up">
+                    <i class="bi bi-calendar-x empty-state__icon"></i>
+                    <h4>No Events Found</h4>
+                    <p class="text-secondary">Try adjusting the filters or search query.</p>
+                    <a href="{% url 'events:list' %}" class="btn btn-outline-custom mt-2">Clear Filters</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

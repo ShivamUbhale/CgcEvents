@@ -1,0 +1,81 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}Manage Gallery — CGCEventHub{% endblock %}
+{% block page_title %}Gallery Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+
+    <!-- Upload Form -->
+    <div class="col-lg-4">
+        <div class="dash-card">
+            <h5 class="dash-card__heading">Upload Image</h5>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Image File *</label>
+                    <input type="file" name="image" class="form-control-custom" accept="image/*" required>
+                    {% if form.image.errors %}<span class="form-error">{{ form.image.errors.0 }}</span>{% endif %}
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Event <span class="text-secondary">(optional)</span></label>
+                    <select name="event" class="form-control-custom form-select-custom">
+                        <option value="">— General / No Event —</option>
+                        {% for ev in form.fields.event.queryset %}
+                        <option value="{{ ev.pk }}">{{ ev.name|truncatechars:35 }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group-custom">
+                    <label class="form-label-custom">Caption</label>
+                    <input type="text" name="caption" class="form-control-custom" placeholder="Optional caption...">
+                </div>
+                <div class="form-check-custom mb-3">
+                    <input type="checkbox" name="is_featured" id="featuredImg" class="form-check-custom__input">
+                    <label for="featuredImg" class="form-check-custom__label">Mark as Featured</label>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100">
+                    <i class="bi bi-cloud-upload me-2"></i>Upload Image
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Image Grid -->
+    <div class="col-lg-8">
+        <div class="dash-card">
+            <h5 class="dash-card__heading mb-3">Gallery Images</h5>
+            <div class="admin-gallery-grid">
+                {% for img in images %}
+                <div class="admin-gallery-item">
+                    <img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy">
+                    <div class="admin-gallery-overlay">
+                        {% if img.is_featured %}
+                        <span class="gallery-featured-tag"><i class="bi bi-star-fill"></i></span>
+                        {% endif %}
+                        <div class="admin-gallery-actions">
+                            <form method="post" action="{% url 'dashboard:gallery_delete' img.pk %}"
+                                  onsubmit="return confirm('Delete this image?')">
+                                {% csrf_token %}
+                                <button type="submit" class="gallery-delete-btn" title="Delete">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% if img.caption %}
+                    <p class="admin-gallery-caption">{{ img.caption|truncatechars:30 }}</p>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="empty-state-sm text-center py-4 col-span-full">
+                    <i class="bi bi-images text-muted" style="font-size:2.5rem;"></i>
+                    <p class="text-secondary mt-2">No images uploaded yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

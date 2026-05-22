@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login — CGCEventHub{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-bg">
+        <div class="auth-blob auth-blob--1"></div>
+        <div class="auth-blob auth-blob--2"></div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-lg-10 col-xl-9">
+                <div class="auth-card">
+
+                    <!-- Left Panel -->
+                    <div class="auth-card__left">
+                        <div class="auth-left-content">
+                            <div class="auth-brand" style="margin-bottom:1.5rem;">
+                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                    <div class="brand-icon" style="background:linear-gradient(135deg,#C41E3A,#A8192F);">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </div>
+                                    <div style="display:flex;flex-direction:column;line-height:1.2;">
+                                        <span style="font-size:0.6rem;color:rgba(255,255,255,0.5);font-weight:700;letter-spacing:1px;text-transform:uppercase;">CGC University Mohali</span>
+                                        <span class="brand-text">Event<span class="brand-accent">Hub</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h2 class="auth-left__heading">Welcome Back!</h2>
+                            <p class="auth-left__text">Log in to access your dashboard, track registrations, and stay updated on campus events.</p>
+                            <div class="auth-left__stats">
+                                <div class="auth-stat"><i class="bi bi-calendar-check"></i><span>500+ Events Hosted</span></div>
+                                <div class="auth-stat"><i class="bi bi-people"></i><span>10K+ Students</span></div>
+                                <div class="auth-stat"><i class="bi bi-shield-check"></i><span>Secure Platform</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Form -->
+                    <div class="auth-card__right">
+                        <div class="auth-form-wrap">
+                            <h3 class="auth-form__title">Sign In</h3>
+                            <p class="auth-form__subtitle">Don't have an account? <a href="{% url 'accounts:register' %}">Create one free</a></p>
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Email Address</label>
+                                    <div class="input-icon-wrap">
+                                        <i class="bi bi-envelope input-icon"></i>
+                                        <input type="email" name="username" class="form-control-custom {% if form.username.errors %}is-invalid{% endif %}"
+                                               placeholder="your@email.com"
+                                               value="{{ form.username.value|default:'' }}" autofocus>
+                                    </div>
+                                    {% if form.username.errors %}
+                                    <span class="form-error">{{ form.username.errors.as_text }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label-custom">Password</label>
+                                        <a href="{% url 'accounts:password_reset' %}" class="forgot-link">Forgot password?</a>
+                                    </div>
+                                    <div class="input-icon-wrap">
+                                        <i class="bi bi-lock input-icon"></i>
+                                        <input type="password" name="password" class="form-control-custom {% if form.non_field_errors %}is-invalid{% endif %}"
+                                               placeholder="Your password" id="passwordInput">
+                                        <button type="button" class="input-icon-right toggle-password" data-target="passwordInput">
+                                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                        </button>
+                                    </div>
+                                    {% if form.non_field_errors %}
+                                    <span class="form-error">{{ form.non_field_errors.as_text }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <button type="submit" class="btn btn-primary-custom w-100 btn-auth">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                                </button>
+                            </form>
+
+                            <div class="auth-divider"><span>or</span></div>
+
+                            <p class="auth-switch">
+                                New to CGCEventHub?
+                                <a href="{% url 'accounts:register' %}" class="auth-switch__link">Create your free account</a>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelector('.toggle-password').addEventListener('click', function() {
+    const input = document.getElementById(this.dataset.target);
+    const icon = document.getElementById('togglePasswordIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+});
+</script>
+{% endblock %}

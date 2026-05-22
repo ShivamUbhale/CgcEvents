@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Register for {{ event.name }} — CGCEventHub{% endblock %}
+
+{% block content %}
+<section class="page-header page-header--sm">
+    <div class="container">
+        <span class="section-tag">Event Registration</span>
+        <h1 class="page-header__title mt-1" data-aos="fade-up">{{ event.name }}</h1>
+        <div class="event-hero-info mt-2">
+            <span><i class="bi bi-calendar3 me-1"></i>{{ event.date|date:"d M Y" }}</span>
+            <span><i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7" data-aos="fade-up">
+                <div class="detail-card">
+                    <h4 class="detail-card__heading">
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>Registration Form
+                    </h4>
+                    <p class="text-secondary mb-4">Fill in your details below to register for this event. Fields are pre-filled from your profile.</p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Full Name *</label>
+                                    <input type="text" name="full_name" class="form-control-custom"
+                                           value="{{ form.full_name.value|default:'' }}" required>
+                                    {% if form.full_name.errors %}<span class="form-error">{{ form.full_name.errors.0 }}</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Email *</label>
+                                    <input type="email" name="email" class="form-control-custom"
+                                           value="{{ form.email.value|default:'' }}" required>
+                                    {% if form.email.errors %}<span class="form-error">{{ form.email.errors.0 }}</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Mobile *</label>
+                                    <input type="tel" name="mobile" class="form-control-custom"
+                                           value="{{ form.mobile.value|default:'' }}" required>
+                                    {% if form.mobile.errors %}<span class="form-error">{{ form.mobile.errors.0 }}</span>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">College / University *</label>
+                                    <input type="text" name="college" class="form-control-custom"
+                                           value="{{ form.college.value|default:'' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Department / Stream *</label>
+                                    <input type="text" name="department" class="form-control-custom"
+                                           value="{{ form.department.value|default:'' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Year *</label>
+                                    <input type="text" name="year" class="form-control-custom"
+                                           value="{{ form.year.value|default:'' }}" placeholder="e.g. 2nd Year" required>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Additional Information <span class="text-secondary">(Optional)</span></label>
+                                    <textarea name="additional_info" class="form-control-custom" rows="3"
+                                              placeholder="Any queries or special requirements?">{{ form.additional_info.value|default:'' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="bi bi-check-circle me-2"></i>Confirm Registration
+                            </button>
+                            <a href="{% url 'events:detail' event.slug %}" class="btn btn-outline-custom">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Event Recap Sidebar -->
+            <div class="col-lg-4 d-none d-lg-block" data-aos="fade-up" data-aos-delay="100">
+                <div class="detail-sidebar-card">
+                    <h5 class="detail-sidebar-heading">Event Summary</h5>
+                    {% if event.banner_image %}
+                    <img src="{{ event.banner_image.url }}" alt="{{ event.name }}" class="w-100 rounded-lg mb-3" style="border-radius:12px;">
+                    {% endif %}
+                    <ul class="event-info-list">
+                        <li><i class="bi bi-calendar3"></i><div><span class="info-label">Date</span><span class="info-value">{{ event.date|date:"d F Y" }}</span></div></li>
+                        <li><i class="bi bi-clock"></i><div><span class="info-label">Time</span><span class="info-value">{{ event.time|time:"g:i A" }}</span></div></li>
+                        <li><i class="bi bi-geo-alt-fill"></i><div><span class="info-label">Venue</span><span class="info-value">{{ event.venue }}</span></div></li>
+                        <li><i class="bi bi-hourglass-split"></i><div><span class="info-label">Deadline</span><span class="info-value">{{ event.registration_deadline|date:"d M, g:i A" }}</span></div></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

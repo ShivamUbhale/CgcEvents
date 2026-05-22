@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Photo Gallery — CGCEventHub{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-aos="fade-up">Event <span class="text-gradient">Gallery</span></h1>
+        <p class="page-header__sub" data-aos="fade-up" data-aos-delay="100">Relive amazing moments from past CGC campus events.</p>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+
+        <!-- Event Filter -->
+        {% if events_with_gallery %}
+        <div class="gallery-filter-bar" data-aos="fade-up">
+            <a href="{% url 'gallery:gallery' %}" class="filter-chip {% if not event_filter %}active{% endif %}">All Events</a>
+            {% for ev in events_with_gallery %}
+            <a href="?event={{ ev.slug }}" class="filter-chip {% if event_filter == ev.slug %}active{% endif %}">{{ ev.name|truncatechars:25 }}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Masonry Gallery Grid -->
+        <div class="masonry-gallery mt-4" data-aos="fade-up">
+            {% for img in images %}
+            <div class="masonry-item" onclick="openLightbox('{{ img.image.url }}', '{{ img.caption }}')">
+                <img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy">
+                <div class="masonry-overlay">
+                    <div class="masonry-info">
+                        {% if img.caption %}<p>{{ img.caption }}</p>{% endif %}
+                        {% if img.event %}<span class="masonry-event-tag">{{ img.event.name|truncatechars:20 }}</span>{% endif %}
+                    </div>
+                    <i class="bi bi-zoom-in"></i>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state text-center py-5 col-span-full">
+                <i class="bi bi-images empty-state__icon"></i>
+                <h4>No Photos Yet</h4>
+                <p class="text-secondary">Gallery photos from events will appear here.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+        <img src="" alt="" id="lightboxImg">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCaption').textContent = caption;
+    document.getElementById('lightboxOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightboxOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+</script>
+{% endblock %}

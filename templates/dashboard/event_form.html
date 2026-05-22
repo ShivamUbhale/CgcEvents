@@ -1,0 +1,143 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}{{ action }} Event — CGCEventHub{% endblock %}
+{% block page_title %}{{ action }} Event{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="dash-card">
+            <h5 class="dash-card__heading mb-4">{{ action }} Event</h5>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Event Name *</label>
+                            <input type="text" name="name" class="form-control-custom"
+                                   value="{{ form.name.value|default:'' }}" placeholder="e.g. Annual Tech Fest 2026" required>
+                            {% if form.name.errors %}<span class="form-error">{{ form.name.errors.0 }}</span>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Description *</label>
+                            <textarea name="description" class="form-control-custom" rows="5"
+                                      placeholder="Describe the event, what attendees can expect...">{{ form.description.value|default:'' }}</textarea>
+                            {% if form.description.errors %}<span class="form-error">{{ form.description.errors.0 }}</span>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Event Date *</label>
+                            <input type="date" name="date" class="form-control-custom"
+                                   value="{{ form.date.value|date:'Y-m-d'|default:'' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Event Time *</label>
+                            <input type="time" name="time" class="form-control-custom"
+                                   value="{{ form.time.value|default:'' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">End Date <span class="text-secondary">(optional)</span></label>
+                            <input type="date" name="end_date" class="form-control-custom"
+                                   value="{{ form.end_date.value|date:'Y-m-d'|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Venue *</label>
+                            <input type="text" name="venue" class="form-control-custom"
+                                   value="{{ form.venue.value|default:'' }}" placeholder="e.g. Main Auditorium" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Event Type *</label>
+                            <select name="event_type" class="form-control-custom form-select-custom">
+                                {% for value, label in form.fields.event_type.choices %}
+                                <option value="{{ value }}" {% if form.event_type.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Status *</label>
+                            <select name="status" class="form-control-custom form-select-custom">
+                                {% for value, label in form.fields.status.choices %}
+                                <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Registration Deadline *</label>
+                            <input type="datetime-local" name="registration_deadline" class="form-control-custom"
+                                   value="{{ form.registration_deadline.value|default:'' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Organizer Name *</label>
+                            <input type="text" name="organizer_name" class="form-control-custom"
+                                   value="{{ form.organizer_name.value|default:'' }}" placeholder="e.g. CSE Department" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Max Participants <span class="text-secondary">(optional)</span></label>
+                            <input type="number" name="max_participants" class="form-control-custom"
+                                   value="{{ form.max_participants.value|default:'' }}" placeholder="Leave blank for unlimited" min="1">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Banner Image</label>
+                            <input type="file" name="banner_image" class="form-control-custom" accept="image/*">
+                            {% if event.banner_image %}
+                            <small class="text-secondary">Current: <a href="{{ event.banner_image.url }}" target="_blank">View Image</a></small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check-custom">
+                            <input type="checkbox" name="is_registration_open" id="regOpen" class="form-check-custom__input"
+                                   {% if form.is_registration_open.value %}checked{% endif %}>
+                            <label for="regOpen" class="form-check-custom__label">Registration Open</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check-custom">
+                            <input type="checkbox" name="is_featured" id="isFeatured" class="form-check-custom__input"
+                                   {% if form.is_featured.value %}checked{% endif %}>
+                            <label for="isFeatured" class="form-check-custom__label">Featured Event</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="bi bi-check-lg me-1"></i>{{ action }} Event
+                    </button>
+                    <a href="{% url 'dashboard:manage_events' %}" class="btn btn-outline-custom">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

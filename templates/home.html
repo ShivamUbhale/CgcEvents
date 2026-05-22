@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CGCEventHub — Premium College Event Platform{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════
+     HERO SECTION
+═══════════════════════════════════════════ -->
+<section class="hero-section">
+    <!-- Background shapes -->
+    <div class="hero-bg">
+        <div class="hero-blob hero-blob--1"></div>
+        <div class="hero-blob hero-blob--2"></div>
+        <div class="hero-grid"></div>
+    </div>
+
+    <div class="container">
+        <div class="row align-items-center hero-row">
+
+            <!-- Left: Content -->
+            <div class="col-lg-6" data-aos="fade-right" data-aos-duration="800">
+                <div class="hero-content">
+                    <div class="hero-badge">
+                        <span class="hero-badge__dot"></span>
+                        CGC University's Official Event Platform
+                    </div>
+
+                    <h1 class="hero-heading">
+                        Discover &amp; Register<br>
+                        for <span class="text-gradient">Campus Events</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Stay connected with workshops, hackathons, seminars, cultural fests and live events happening across campus. Never miss what matters.
+                    </p>
+
+                    <div class="hero-actions">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:index' %}" class="btn btn-primary-custom btn-lg-custom">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                        <a href="{% url 'events:list' %}" class="btn btn-glass btn-lg-custom">
+                            Browse Events <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary-custom btn-lg-custom">
+                            <i class="bi bi-person-plus me-2"></i>Join Free
+                        </a>
+                        <a href="{% url 'events:list' %}" class="btn btn-glass btn-lg-custom">
+                            Explore Events <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="hero-stats">
+                        <div class="stat-chip">
+                            <span class="stat-chip__number">{{ total_events }}+</span>
+                            <span class="stat-chip__label">Events</span>
+                        </div>
+                        <div class="stat-chip__divider"></div>
+                        <div class="stat-chip">
+                            <span class="stat-chip__number">{{ total_live }}</span>
+                            <span class="stat-chip__label">Live Now</span>
+                        </div>
+                        <div class="stat-chip__divider"></div>
+                        <div class="stat-chip">
+                            <span class="stat-chip__number">10K+</span>
+                            <span class="stat-chip__label">Students</span>
+                        </div>
+                        <div class="stat-chip__divider"></div>
+                        <div class="stat-chip">
+                            <span class="stat-chip__number">50+</span>
+                            <span class="stat-chip__label">Departments</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Visual -->
+            <div class="col-lg-6 d-none d-lg-block" data-aos="fade-left" data-aos-duration="800" data-aos-delay="200">
+                <div class="hero-visual">
+                    <!-- Main Dashboard Card -->
+                    <div class="hero-dashboard-card">
+                        <div class="hdc-header">
+                            <span class="hdc-dot hdc-dot--red"></span>
+                            <span class="hdc-dot hdc-dot--yellow"></span>
+                            <span class="hdc-dot hdc-dot--green"></span>
+                            <span class="hdc-title">CGCEventHub Dashboard</span>
+                        </div>
+                        <div class="hdc-body">
+                            <div class="hdc-stat-row">
+                                <div class="hdc-stat hdc-stat--purple">
+                                    <i class="bi bi-calendar-check"></i>
+                                    <div><span class="hdc-stat-num">{{ total_events }}</span><span class="hdc-stat-lbl">Events</span></div>
+                                </div>
+                                <div class="hdc-stat hdc-stat--green">
+                                    <i class="bi bi-broadcast"></i>
+                                    <div><span class="hdc-stat-num">{{ total_live }}</span><span class="hdc-stat-lbl">Live</span></div>
+                                </div>
+                                <div class="hdc-stat hdc-stat--blue">
+                                    <i class="bi bi-people"></i>
+                                    <div><span class="hdc-stat-num">10K</span><span class="hdc-stat-lbl">Students</span></div>
+                                </div>
+                            </div>
+                            {% for event in upcoming_events|slice:":2" %}
+                            <div class="hdc-event-row">
+                                <div class="hdc-event-icon"><i class="bi {{ event.type_icon }}"></i></div>
+                                <div class="hdc-event-info">
+                                    <span class="hdc-event-name">{{ event.name|truncatechars:28 }}</span>
+                                    <span class="hdc-event-date">{{ event.date|date:"d M" }} · {{ event.venue|truncatechars:18 }}</span>
+                                </div>
+                                <span class="hdc-status hdc-status--{{ event.status }}">{{ event.get_status_display }}</span>
+                            </div>
+                            {% empty %}
+                            <div class="hdc-event-row">
+                                <div class="hdc-event-icon"><i class="bi bi-calendar-event"></i></div>
+                                <div class="hdc-event-info">
+                                    <span class="hdc-event-name">Annual Tech Fest 2026</span>
+                                    <span class="hdc-event-date">15 Jun · Main Auditorium</span>
+                                </div>
+                                <span class="hdc-status hdc-status--upcoming">Upcoming</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Floating Notification Card -->
+                    <div class="hero-notif-card">
+                        <div class="notif-icon"><i class="bi bi-bell-fill"></i></div>
+                        <div class="notif-content">
+                            <span class="notif-title">Registration Open!</span>
+                            <span class="notif-subtitle">Hackathon 2026 — Deadline in 2 days</span>
+                        </div>
+                        <div class="notif-time">2m ago</div>
+                    </div>
+
+                    <!-- Live Badge -->
+                    {% if live_events %}
+                    <div class="hero-live-badge">
+                        <span class="live-pulse"></span>
+                        <span>{{ live_events.count }} Event{{ live_events.count|pluralize }} Live Now</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     LIVE EVENTS BANNER (if any)
+═══════════════════════════════════════════ -->
+{% if live_events %}
+<section class="live-banner">
+    <div class="container">
+        <div class="live-banner__inner">
+            <div class="live-banner__badge">
+                <span class="live-dot live-dot--lg"></span>
+                LIVE NOW
+            </div>
+            <div class="live-banner__ticker">
+                {% for event in live_events %}
+                <a href="{% url 'events:detail' event.slug %}" class="live-ticker-item">
+                    <i class="bi bi-broadcast-pin me-1"></i>{{ event.name }}
+                </a>
+                {% endfor %}
+            </div>
+            <a href="{% url 'events:list' %}?status=live" class="live-banner__cta">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     FEATURES SECTION
+═══════════════════════════════════════════ -->
+<section class="features-section section-padding">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-tag">Why CGCEventHub?</span>
+            <h2 class="section-heading">Everything You Need <br>for <span class="text-gradient">Campus Events</span></h2>
+            <p class="section-subtext">A comprehensive platform designed for modern university event management.</p>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--purple">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="feature-card__title">Discover Events</h3>
+                    <p class="feature-card__text">Browse upcoming workshops, hackathons, cultural fests, seminars, and technical events in one place.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--blue">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <h3 class="feature-card__title">Easy Registration</h3>
+                    <p class="feature-card__text">Register for events with a single click. Your profile data is auto-filled so you never waste time.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--green">
+                        <i class="bi bi-bell-fill"></i>
+                    </div>
+                    <h3 class="feature-card__title">Real-time Alerts</h3>
+                    <p class="feature-card__text">Get instant announcements from organizers. Never miss a deadline, cancellation, or last-minute update.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--orange">
+                        <i class="bi bi-images"></i>
+                    </div>
+                    <h3 class="feature-card__title">Event Gallery</h3>
+                    <p class="feature-card__text">Relive amazing moments through high-quality photo galleries from past events. Share memories.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--red">
+                        <i class="bi bi-broadcast"></i>
+                    </div>
+                    <h3 class="feature-card__title">Live Event Tracking</h3>
+                    <p class="feature-card__text">See which events are happening right now. Live status badges keep you updated in real-time.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-card">
+                    <div class="feature-card__icon feature-card__icon--teal">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h3 class="feature-card__title">Secure Platform</h3>
+                    <p class="feature-card__text">Your data is safe. CSRF protection, secure authentication, and role-based access control.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     UPCOMING EVENTS
+═══════════════════════════════════════════ -->
+<section class="events-preview-section section-padding bg-light-section">
+    <div class="container">
+        <div class="section-header-flex" data-aos="fade-up">
+            <div>
+                <span class="section-tag">What's Coming Up</span>
+                <h2 class="section-heading mb-0">Upcoming <span class="text-gradient">Events</span></h2>
+            </div>
+            <a href="{% url 'events:list' %}" class="btn btn-outline-custom">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4 mt-1">
+            {% for event in upcoming_events %}
+            <div class="col-lg-4 col-md-6">
+                {% include 'components/event_card.html' with event=event %}
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5" data-aos="fade-up">
+                <div class="empty-state">
+                    <i class="bi bi-calendar-x empty-state__icon"></i>
+                    <h4>No Upcoming Events</h4>
+                    <p>Check back soon — exciting events are being planned!</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     ALERTS / ANNOUNCEMENTS
+═══════════════════════════════════════════ -->
+{% if recent_alerts %}
+<section class="alerts-preview-section section-padding">
+    <div class="container">
+        <div class="section-header text-center" data-aos="fade-up">
+            <span class="section-tag">Stay Informed</span>
+            <h2 class="section-heading">Latest <span class="text-gradient">Announcements</span></h2>
+        </div>
+        <div class="row g-3 mt-2 justify-content-center">
+            {% for alert in recent_alerts %}
+            <div class="col-lg-10" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                <div class="alert-card alert-card--{{ alert.alert_type }}">
+                    <div class="alert-card__icon">
+                        <i class="bi {{ alert.alert_icon }}"></i>
+                    </div>
+                    <div class="alert-card__body">
+                        <h5 class="alert-card__title">{{ alert.title }}</h5>
+                        <p class="alert-card__text">{{ alert.message|truncatechars:150 }}</p>
+                    </div>
+                    <span class="alert-card__time">{{ alert.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4" data-aos="fade-up">
+            <a href="{% url 'alerts:list' %}" class="btn btn-outline-custom">View All Alerts</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     GALLERY PREVIEW
+═══════════════════════════════════════════ -->
+{% if featured_gallery %}
+<section class="gallery-preview-section section-padding bg-light-section">
+    <div class="container">
+        <div class="section-header-flex" data-aos="fade-up">
+            <div>
+                <span class="section-tag">Memories</span>
+                <h2 class="section-heading mb-0">Event <span class="text-gradient">Gallery</span></h2>
+            </div>
+            <a href="{% url 'gallery:gallery' %}" class="btn btn-outline-custom">
+                Full Gallery <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="gallery-grid mt-3" data-aos="fade-up">
+            {% for img in featured_gallery %}
+            <div class="gallery-grid__item" onclick="openLightbox('{{ img.image.url }}', '{{ img.caption }}')">
+                <img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy">
+                <div class="gallery-grid__overlay">
+                    <i class="bi bi-zoom-in"></i>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ═══════════════════════════════════════════
+     CTA SECTION
+═══════════════════════════════════════════ -->
+<section class="cta-section">
+    <div class="cta-bg">
+        <div class="cta-blob cta-blob--1"></div>
+        <div class="cta-blob cta-blob--2"></div>
+    </div>
+    <div class="container">
+        <div class="cta-inner" data-aos="zoom-in">
+            <h2 class="cta-heading">Ready to Join CGCEventHub?</h2>
+            <p class="cta-subtext">Create your free account and start discovering amazing campus events today.</p>
+            <div class="cta-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'events:list' %}" class="btn btn-cta-primary">Browse Events</a>
+                {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-cta-primary">
+                    <i class="bi bi-person-plus me-2"></i>Create Free Account
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-cta-outline">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     LIGHTBOX MODAL
+═══════════════════════════════════════════ -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+        <img src="" alt="" id="lightboxImg">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCaption').textContent = caption;
+    document.getElementById('lightboxOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightboxOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+</script>
+{% endblock %}

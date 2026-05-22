@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.name }} — CGCEventHub{% endblock %}
+{% block meta_description %}{{ event.description|truncatechars:160 }}{% endblock %}
+
+{% block content %}
+
+<!-- Event Hero -->
+<section class="event-detail-hero">
+    {% if event.banner_image %}
+    <div class="event-hero-bg" style="background-image: url('{{ event.banner_image.url }}')">
+        <div class="event-hero-overlay"></div>
+    </div>
+    {% else %}
+    <div class="event-hero-bg event-hero-bg--gradient"></div>
+    {% endif %}
+
+    <div class="container event-hero-content">
+        <div class="event-hero-meta">
+            <span class="event-type-tag event-type-tag--light">{{ event.get_event_type_display }}</span>
+            <span class="event-status-badge event-status-badge--{{ event.status }} ms-2">
+                {% if event.status == 'live' %}<span class="live-dot"></span>{% endif %}
+                {{ event.get_status_display }}
+            </span>
+        </div>
+        <h1 class="event-hero-title">{{ event.name }}</h1>
+        <div class="event-hero-info">
+            <span><i class="bi bi-calendar3 me-1"></i>{{ event.date|date:"l, d F Y" }}</span>
+            <span><i class="bi bi-clock me-1"></i>{{ event.time|time:"g:i A" }}</span>
+            <span><i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</span>
+            <span><i class="bi bi-person-circle me-1"></i>{{ event.organizer_name }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- Main Content -->
+            <div class="col-lg-8">
+
+                <!-- Description -->
+                <div class="detail-card" data-aos="fade-up">
+                    <h3 class="detail-card__heading">About This Event</h3>
+                    <div class="detail-card__body prose">
+                        {{ event.description|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Schedule -->
+                {% if schedules %}
+                <div class="detail-card mt-4" data-aos="fade-up">
+                    <h3 class="detail-card__heading">Event Schedule</h3>
+                    <div class="timeline">
+                        {% for item in schedules %}
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-time">
+                                    {{ item.start_time|time:"g:i A" }}
+                                    {% if item.end_time %} — {{ item.end_time|time:"g:i A" }}{% endif %}
+                                </div>
+                                <h5 class="timeline-title">{{ item.title }}</h5>
+                                {% if item.speaker %}
+                                <span class="timeline-speaker"><i class="bi bi-mic me-1"></i>{{ item.speaker }}</span>
+                                {% endif %}
+                                {% if item.description %}
+                                <p class="timeline-desc">{{ item.description }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Gallery -->
+                {% if gallery_images %}
+                <div class="detail-card mt-4" data-aos="fade-up">
+                    <h3 class="detail-card__heading">Event Gallery</h3>
+                    <div class="event-gallery-grid">
+                        {% for img in gallery_images %}
+                        <div class="event-gallery-item" onclick="openLightbox('{{ img.image.url }}', '{{ img.caption }}')">
+                            <img src="{{ img.image.url }}" alt="{{ img.caption }}" loading="lazy">
+                            <div class="gallery-grid__overlay"><i class="bi bi-zoom-in"></i></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+
+                <!-- Registration Card -->
+                <div class="detail-sidebar-card" data-aos="fade-up">
+                    <div class="reg-card-header">
+                        <h4 class="reg-card-title">
+                            {% if is_registered %}
+                            <i class="bi bi-check-circle-fill text-success me-2"></i>You're Registered!
+                            {% elif event.status == 'completed' %}
+                            <i class="bi bi-archive me-2"></i>Event Ended
+                            {% elif event.is_deadline_passed %}
+                            <i class="bi bi-clock-history me-2"></i>Registration Closed
+                            {% else %}
+                            <i class="bi bi-ticket-perforated me-2"></i>Register Now
+                            {% endif %}
+                        </h4>
+                    </div>
+                    <div class="reg-card-body">
+                        {% if not is_registered and event.is_registration_open and not event.is_deadline_passed and event.status != 'completed' %}
+                        <div class="deadline-info">
+                            <i class="bi bi-hourglass-split me-1 text-warning"></i>
+                            Deadline: <strong>{{ event.registration_deadline|date:"d M Y, g:i A" }}</strong>
+                        </div>
+                        {% if event.spots_remaining is not None %}
+                        <div class="spots-info mt-2">
+                            <i class="bi bi-people me-1 text-primary"></i>
+                            <strong>{{ event.spots_remaining }}</strong> spots remaining
+                        </div>
+                        {% endif %}
+                        <div class="reg-stats mt-3">
+                            <span><i class="bi bi-people-fill me-1"></i>{{ event.registration_count }} registered</span>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'registrations:register' event.slug %}" class="btn btn-primary-custom w-100 mt-3">
+                            <i class="bi bi-pencil-square me-2"></i>Register for This Event
+                        </a>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary-custom w-100 mt-3">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login to Register
+                        </a>
+                        {% endif %}
+                        {% elif is_registered %}
+                        <div class="alert-card alert-card--success">
+                            <div class="alert-card__icon"><i class="bi bi-check-circle-fill"></i></div>
+                            <div class="alert-card__body">
+                                <p>You've successfully registered for this event. See you there!</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'registrations:my_registrations' %}" class="btn btn-outline-custom w-100 mt-3">
+                            View My Registrations
+                        </a>
+                        {% else %}
+                        <p class="text-secondary text-center py-3">Registration is currently closed for this event.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Event Info Card -->
+                <div class="detail-sidebar-card mt-4" data-aos="fade-up" data-aos-delay="100">
+                    <h5 class="detail-sidebar-heading">Event Details</h5>
+                    <ul class="event-info-list">
+                        <li><i class="bi bi-calendar3"></i><div><span class="info-label">Date</span><span class="info-value">{{ event.date|date:"l, d F Y" }}</span></div></li>
+                        <li><i class="bi bi-clock"></i><div><span class="info-label">Time</span><span class="info-value">{{ event.time|time:"g:i A" }}</span></div></li>
+                        {% if event.end_date %}<li><i class="bi bi-calendar-range"></i><div><span class="info-label">End Date</span><span class="info-value">{{ event.end_date|date:"d F Y" }}</span></div></li>{% endif %}
+                        <li><i class="bi bi-geo-alt-fill"></i><div><span class="info-label">Venue</span><span class="info-value">{{ event.venue }}</span></div></li>
+                        <li><i class="bi bi-person-badge"></i><div><span class="info-label">Organizer</span><span class="info-value">{{ event.organizer_name }}</span></div></li>
+                        <li><i class="bi bi-tag"></i><div><span class="info-label">Type</span><span class="info-value">{{ event.get_event_type_display }}</span></div></li>
+                        {% if event.max_participants %}<li><i class="bi bi-people"></i><div><span class="info-label">Capacity</span><span class="info-value">{{ event.max_participants }} seats</span></div></li>{% endif %}
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="bi bi-x-lg"></i></button>
+        <img src="" alt="" id="lightboxImg">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openLightbox(src, caption) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCaption').textContent = caption;
+    document.getElementById('lightboxOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightboxOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+}
+</script>
+{% endblock %}

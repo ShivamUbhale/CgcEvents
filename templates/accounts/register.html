@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account — CGCEventHub{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-bg">
+        <div class="auth-blob auth-blob--1"></div>
+        <div class="auth-blob auth-blob--2"></div>
+    </div>
+
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100 py-5">
+            <div class="col-lg-10 col-xl-9">
+                <div class="auth-card auth-card--register">
+
+                    <!-- Left Panel -->
+                    <div class="auth-card__left">
+                        <div class="auth-left-content">
+                            <div class="auth-brand" style="margin-bottom:1.5rem;">
+                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                    <div class="brand-icon" style="background:linear-gradient(135deg,#C41E3A,#A8192F);">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </div>
+                                    <div style="display:flex;flex-direction:column;line-height:1.2;">
+                                        <span style="font-size:0.6rem;color:rgba(255,255,255,0.5);font-weight:700;letter-spacing:1px;text-transform:uppercase;">CGC University Mohali</span>
+                                        <span class="brand-text">Event<span class="brand-accent">Hub</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <h2 class="auth-left__heading">Join CGCEventHub</h2>
+                            <p class="auth-left__text">Create your free student account and start exploring hundreds of campus events, workshops, and fests.</p>
+                            <div class="auth-left__stats">
+                                <div class="auth-stat"><i class="bi bi-check-circle-fill"></i><span>Free forever for students</span></div>
+                                <div class="auth-stat"><i class="bi bi-bell-fill"></i><span>Real-time event alerts</span></div>
+                                <div class="auth-stat"><i class="bi bi-ticket-perforated-fill"></i><span>One-click registration</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Form -->
+                    <div class="auth-card__right">
+                        <div class="auth-form-wrap">
+                            <h3 class="auth-form__title">Create Account</h3>
+                            <p class="auth-form__subtitle">Already registered? <a href="{% url 'accounts:login' %}">Sign in here</a></p>
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">First Name</label>
+                                            <input type="text" name="first_name"
+                                                   class="form-control-custom {% if form.first_name.errors %}is-invalid{% endif %}"
+                                                   placeholder="John"
+                                                   value="{{ form.first_name.value|default:'' }}">
+                                            {% if form.first_name.errors %}
+                                            <span class="form-error">{{ form.first_name.errors.0 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Last Name</label>
+                                            <input type="text" name="last_name"
+                                                   class="form-control-custom {% if form.last_name.errors %}is-invalid{% endif %}"
+                                                   placeholder="Doe"
+                                                   value="{{ form.last_name.value|default:'' }}">
+                                            {% if form.last_name.errors %}
+                                            <span class="form-error">{{ form.last_name.errors.0 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Email Address</label>
+                                    <div class="input-icon-wrap">
+                                        <i class="bi bi-envelope input-icon"></i>
+                                        <input type="email" name="email"
+                                               class="form-control-custom {% if form.email.errors %}is-invalid{% endif %}"
+                                               placeholder="your@email.com"
+                                               value="{{ form.email.value|default:'' }}">
+                                    </div>
+                                    {% if form.email.errors %}
+                                    <span class="form-error">{{ form.email.errors.0 }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">Mobile Number</label>
+                                    <div class="input-icon-wrap">
+                                        <i class="bi bi-phone input-icon"></i>
+                                        <input type="tel" name="mobile"
+                                               class="form-control-custom {% if form.mobile.errors %}is-invalid{% endif %}"
+                                               placeholder="10-digit number"
+                                               value="{{ form.mobile.value|default:'' }}">
+                                    </div>
+                                    {% if form.mobile.errors %}
+                                    <span class="form-error">{{ form.mobile.errors.0 }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="form-group-custom">
+                                    <label class="form-label-custom">College / University</label>
+                                    <input type="text" name="college_name"
+                                           class="form-control-custom {% if form.college_name.errors %}is-invalid{% endif %}"
+                                           placeholder="CGC Landran"
+                                           value="{{ form.college_name.value|default:'CGC' }}">
+                                    {% if form.college_name.errors %}
+                                    <span class="form-error">{{ form.college_name.errors.0 }}</span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-7">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Department / Stream</label>
+                                            <input type="text" name="department"
+                                                   class="form-control-custom {% if form.department.errors %}is-invalid{% endif %}"
+                                                   placeholder="e.g. CSE, ECE, MBA"
+                                                   value="{{ form.department.value|default:'' }}">
+                                            {% if form.department.errors %}
+                                            <span class="form-error">{{ form.department.errors.0 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-5">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Year</label>
+                                            <select name="year" class="form-control-custom form-select-custom">
+                                                {% for value, label in form.fields.year.choices %}
+                                                <option value="{{ value }}" {% if form.year.value == value %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Password</label>
+                                            <div class="input-icon-wrap">
+                                                <i class="bi bi-lock input-icon"></i>
+                                                <input type="password" name="password1"
+                                                       class="form-control-custom {% if form.password1.errors %}is-invalid{% endif %}"
+                                                       placeholder="Create password">
+                                            </div>
+                                            {% if form.password1.errors %}
+                                            <span class="form-error">{{ form.password1.errors.0 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group-custom">
+                                            <label class="form-label-custom">Confirm Password</label>
+                                            <div class="input-icon-wrap">
+                                                <i class="bi bi-lock-fill input-icon"></i>
+                                                <input type="password" name="password2"
+                                                       class="form-control-custom {% if form.password2.errors %}is-invalid{% endif %}"
+                                                       placeholder="Repeat password">
+                                            </div>
+                                            {% if form.password2.errors %}
+                                            <span class="form-error">{{ form.password2.errors.0 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary-custom w-100 btn-auth mt-2">
+                                    <i class="bi bi-person-plus me-2"></i>Create Account
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block footer %}{% endblock %}

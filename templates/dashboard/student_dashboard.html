@@ -1,0 +1,151 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}My Dashboard — CGCEventHub{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-banner__content">
+        <h3 class="welcome-banner__title">Welcome back, {{ request.user.first_name }}! 👋</h3>
+        <p class="welcome-banner__sub">Here's what's happening with your events today.</p>
+    </div>
+    <a href="{% url 'events:list' %}" class="btn btn-glass-white">
+        Browse Events <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mt-1">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card--purple">
+            <div class="stat-card__icon"><i class="bi bi-ticket-perforated-fill"></i></div>
+            <div class="stat-card__body">
+                <span class="stat-card__number">{{ total_registered }}</span>
+                <span class="stat-card__label">Registrations</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card--blue">
+            <div class="stat-card__icon"><i class="bi bi-calendar-check-fill"></i></div>
+            <div class="stat-card__body">
+                <span class="stat-card__number">{{ upcoming_events|length }}</span>
+                <span class="stat-card__label">Upcoming Events</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card--green">
+            <div class="stat-card__icon"><i class="bi bi-broadcast-pin"></i></div>
+            <div class="stat-card__body">
+                <span class="stat-card__number">{{ live_events|length }}</span>
+                <span class="stat-card__label">Live Now</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card--orange">
+            <div class="stat-card__icon"><i class="bi bi-bell-fill"></i></div>
+            <div class="stat-card__body">
+                <span class="stat-card__number">{{ unread_alerts_count }}</span>
+                <span class="stat-card__label">Unread Alerts</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+
+    <!-- My Registrations -->
+    <div class="col-lg-7">
+        <div class="dash-card h-100">
+            <div class="dash-card__header">
+                <h5 class="dash-card__heading">My Recent Registrations</h5>
+                <a href="{% url 'registrations:my_registrations' %}" class="dash-card__link">View all</a>
+            </div>
+            {% if my_registrations %}
+            <div class="reg-list">
+                {% for reg in my_registrations %}
+                <div class="reg-list-item">
+                    <div class="reg-list-icon reg-icon--{{ reg.event.event_type }}">
+                        <i class="bi {{ reg.event.type_icon }}"></i>
+                    </div>
+                    <div class="reg-list-body">
+                        <a href="{% url 'events:detail' reg.event.slug %}" class="reg-list-title">{{ reg.event.name|truncatechars:35 }}</a>
+                        <span class="reg-list-meta">{{ reg.event.date|date:"d M Y" }} · {{ reg.event.venue|truncatechars:20 }}</span>
+                    </div>
+                    <span class="event-status-badge event-status-badge--{{ reg.event.status }}">{{ reg.event.get_status_display }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm text-center py-4">
+                <i class="bi bi-ticket-perforated text-muted" style="font-size:2rem;"></i>
+                <p class="text-secondary mt-2">No registrations yet. <a href="{% url 'events:list' %}">Find events</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Alerts & Announcements -->
+    <div class="col-lg-5">
+        <div class="dash-card h-100">
+            <div class="dash-card__header">
+                <h5 class="dash-card__heading">Recent Alerts</h5>
+                <a href="{% url 'alerts:list' %}" class="dash-card__link">View all</a>
+            </div>
+            {% if recent_alerts %}
+            <div class="alerts-list">
+                {% for alert in recent_alerts %}
+                <div class="alert-list-item alert-list-item--{{ alert.alert_type }}">
+                    <i class="bi {{ alert.alert_icon }} alert-list-icon"></i>
+                    <div class="alert-list-body">
+                        <span class="alert-list-title">{{ alert.title }}</span>
+                        <span class="alert-list-time">{{ alert.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm text-center py-4">
+                <i class="bi bi-bell-slash text-muted" style="font-size:2rem;"></i>
+                <p class="text-secondary mt-2">No alerts at the moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Upcoming Events -->
+<div class="dash-card mt-4">
+    <div class="dash-card__header">
+        <h5 class="dash-card__heading">Upcoming Events</h5>
+        <a href="{% url 'events:list' %}" class="dash-card__link">View all</a>
+    </div>
+    <div class="row g-3 mt-1">
+        {% for event in upcoming_events %}
+        <div class="col-lg-3 col-md-6">
+            <div class="mini-event-card">
+                <span class="event-type-tag">{{ event.get_event_type_display }}</span>
+                <h6 class="mini-event-title mt-2">
+                    <a href="{% url 'events:detail' event.slug %}">{{ event.name|truncatechars:30 }}</a>
+                </h6>
+                <div class="mini-event-meta">
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ event.date|date:"d M" }}</span>
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ event.venue|truncatechars:15 }}</span>
+                </div>
+                <a href="{% url 'registrations:register' event.slug %}" class="btn btn-primary-custom btn-xs w-100 mt-2">Register</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <p class="text-secondary text-center py-3">No upcoming events right now. Check back soon!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base_dashboard.html' %}
+
+{% block title %}My Registrations — CGCEventHub{% endblock %}
+{% block page_title %}My Registrations{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="dash-card__heading mb-0">Your Event Registrations</h5>
+        <a href="{% url 'events:list' %}" class="btn btn-primary-custom btn-sm-custom">
+            <i class="bi bi-plus-lg me-1"></i>Find Events
+        </a>
+    </div>
+
+    {% if registrations %}
+    <div class="row g-3">
+        {% for reg in registrations %}
+        <div class="col-lg-6">
+            <div class="reg-event-card reg-event-card--{{ reg.status }}">
+                <div class="rec-header">
+                    <span class="event-type-tag">{{ reg.event.get_event_type_display }}</span>
+                    <span class="reg-status-badge reg-status--{{ reg.status }}">{{ reg.get_status_display }}</span>
+                </div>
+                <h5 class="rec-title">
+                    <a href="{% url 'events:detail' reg.event.slug %}">{{ reg.event.name }}</a>
+                </h5>
+                <div class="rec-meta">
+                    <span><i class="bi bi-calendar3 me-1"></i>{{ reg.event.date|date:"d M Y" }}</span>
+                    <span><i class="bi bi-geo-alt me-1"></i>{{ reg.event.venue|truncatechars:25 }}</span>
+                    <span><i class="bi bi-clock-history me-1"></i>Registered {{ reg.registered_at|date:"d M Y" }}</span>
+                </div>
+                <div class="rec-footer">
+                    <a href="{% url 'events:detail' reg.event.slug %}" class="btn btn-outline-custom btn-xs">View Event</a>
+                    {% if reg.status == 'confirmed' and reg.event.status == 'upcoming' %}
+                    <form method="post" action="{% url 'registrations:cancel' reg.pk %}" class="d-inline"
+                          onsubmit="return confirm('Cancel your registration for {{ reg.event.name }}?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger-outline btn-xs">Cancel</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state text-center py-5">
+        <i class="bi bi-ticket-perforated empty-state__icon"></i>
+        <h4>No Registrations Yet</h4>
+        <p class="text-secondary">You haven't registered for any events. Discover upcoming events and join now!</p>
+        <a href="{% url 'events:list' %}" class="btn btn-primary-custom mt-3">Browse Events</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

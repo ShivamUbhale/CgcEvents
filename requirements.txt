@@ -1,0 +1,27 @@
+# ── Core ──────────────────────────────────────────────────────────────────────
+Django==4.2.7
+djangorestframework==3.14.0
+Pillow==10.1.0
+python-decouple==3.8
+whitenoise==6.6.0
+django-crispy-forms==2.1
+crispy-bootstrap5==0.7
+
+# ── Python 3.8 only (Anaconda/non-standard SQLite builds) ────────────────────
+# If you are on Python 3.8 AND migrations fail with "near REFERENCES: syntax
+# error", install this package (Linux/Mac) or upgrade to Python 3.9+ instead.
+# pysqlite3-binary==0.5.3
+
+# ── Production server (Linux/Mac; skip on Windows dev) ────────────────────────
+# gunicorn==21.2.0
+
+# ── PostgreSQL (only needed when switching away from SQLite) ──────────────────
+# Requires the PostgreSQL client libraries to be installed on the OS first.
+# On Ubuntu/Debian: sudo apt-get install libpq-dev
+# On macOS (Homebrew): brew install postgresql
+# On Windows: install PostgreSQL and ensure pg_config is on PATH
+# psycopg2-binary==2.9.9
+
+# ── AWS S3 media storage (production only) ────────────────────────────────────
+# django-storages==1.14.2
+# boto3==1.29.0

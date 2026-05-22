@@ -1,0 +1,82 @@
+{% load static %}
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Brand -->
+            <div class="col-lg-4">
+                <div class="footer-brand" style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+                    <img src="{% static 'images/logo1.jpeg' %}" alt="CGC University Mohali" style="height:44px;width:auto;object-fit:contain;">
+                    <div style="display:flex;flex-direction:column;line-height:1.2;">
+                        <span style="font-size:0.6rem;color:rgba(255,255,255,0.45);font-weight:700;letter-spacing:1px;text-transform:uppercase;">CGC University Mohali</span>
+                        <span class="brand-text">Event<span class="brand-accent">Hub</span></span>
+                    </div>
+                </div>
+                <p class="footer-tagline">
+                    Your premium platform for discovering, registering, and experiencing college events. Stay connected with your campus.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-4">
+                <h5 class="footer-heading">Platform</h5>
+                <ul class="footer-links">
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'events:list' %}">Events</a></li>
+                    <li><a href="{% url 'gallery:gallery' %}">Gallery</a></li>
+                    <li><a href="{% url 'alerts:list' %}">Alerts</a></li>
+                </ul>
+            </div>
+
+            <!-- Account -->
+            <div class="col-lg-2 col-md-4">
+                <h5 class="footer-heading">Account</h5>
+                <ul class="footer-links">
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'dashboard:index' %}">Dashboard</a></li>
+                    <li><a href="{% url 'accounts:profile' %}">My Profile</a></li>
+                    <li><a href="{% url 'registrations:my_registrations' %}">My Registrations</a></li>
+                    {% else %}
+                    <li><a href="{% url 'accounts:register' %}">Sign Up</a></li>
+                    <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Connect -->
+            <div class="col-lg-4 col-md-4">
+                <h5 class="footer-heading">Connect</h5>
+                <div class="footer-info-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <a href="https://www.google.com/maps/place/CGC+University,+Mohali/@30.6839285,76.5941343,13z/data=!4m10!1m2!2m1!1smap+cgc+university+mohali!3m6!1s0x390fe5b795735cfd:0xb287b4430b6720fb!8m2!3d30.6809107!4d76.605766!15sChltYXAgY2djIHVuaXZlcnNpdHkgbW9oYWxpWhsiGW1hcCBjZ2MgdW5pdmVyc2l0eSBtb2hhbGmSAQp1bml2ZXJzaXR54AEA!16s%2Fg%2F11b60w2w8f?entry=ttu&g_ep=EgoyMDI2MDUxMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.55);text-decoration:none;">CGC Campus, Landran, Mohali</a>
+                </div>
+                <div class="footer-info-item">
+                    <i class="bi bi-envelope-fill"></i>
+                    <span>events@cgceventhub.com</span>
+                </div>
+                <div class="footer-info-item">
+                    <i class="bi bi-instagram"></i>
+                    <a href="https://www.instagram.com/cgcuniversitymohali/?hl=en" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.55);text-decoration:none;">@cgcuniversitymohali</a>
+                </div>
+                <div class="footer-info-item">
+                    <i class="bi bi-twitter-x"></i>
+                    <a href="https://x.com/cgcuniversity?lang=en" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.55);text-decoration:none;">@cgcuniversity</a>
+                </div>
+                <div class="footer-info-item">
+                    <i class="bi bi-youtube"></i>
+                    <a href="https://www.youtube.com/channel/UCRCS9TpYMzpvHDd9NebKTpw" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.55);text-decoration:none;">CGC University, Mohali</a>
+                </div>
+                <div class="footer-info-item">
+                    <i class="bi bi-linkedin"></i>
+                    <a href="https://www.linkedin.com/company/cgcuniversitymohali/posts/?feedView=all" target="_blank" rel="noopener noreferrer" style="color:rgba(255,255,255,0.55);text-decoration:none;">CGC University, Mohali</a>
+                </div>
+            </div>
+        </div>
+
+        <hr class="footer-divider">
+
+        <div class="footer-bottom">
+            <p>&copy; {% now "Y" %} CGCEventHub. All rights reserved.</p>
+            <p>Built with <i class="bi bi-heart-fill text-danger"></i> for CGC University</p>
+        </div>
+    </div>
+</footer>
